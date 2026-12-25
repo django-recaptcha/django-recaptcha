@@ -478,3 +478,14 @@ class TestWidgets(TestCase):
         form_params = {"captcha": "PASSED"}
         form = VThreeDomainForm(form_params)
         self.assertFalse(form.is_valid())
+
+    def test_multiple_v3_widgets_are_scoped(self):
+        class VThreeForm(forms.Form):
+            captcha = fields.ReCaptchaField(widget=widgets.ReCaptchaV3(action="login"))
+
+        html1 = VThreeForm().as_p()
+        html2 = VThreeForm().as_p()
+        self.assertEqual(html1.count("    (function() {"), 1)
+        self.assertEqual(html2.count("    (function() {"), 1)
+        self.assertIn("if (element && element.form)", html1)
+        self.assertIn("if (element && element.form)", html2)
